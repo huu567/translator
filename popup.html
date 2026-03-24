@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英中翻译助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-container">
+    <!-- 头部 -->
+    <div class="popup-header">
+      <div class="popup-logo">🌐</div>
+      <div class="popup-title-group">
+        <h1 class="popup-title">英中翻译助手</h1>
+        <p class="popup-subtitle">悬停即译，轻松阅读</p>
+      </div>
+    </div>
+
+    <!-- 模式切换 -->
+    <div class="popup-section">
+      <div class="section-label">翻译模式</div>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="btn-word" data-mode="word">
+          <span class="mode-icon">📝</span>
+          <span class="mode-name">单词模式</span>
+          <span class="mode-desc">悬停单词翻译</span>
+        </button>
+        <button class="mode-btn" id="btn-paragraph" data-mode="paragraph">
+          <span class="mode-icon">📄</span>
+          <span class="mode-name">段落模式</span>
+          <span class="mode-desc">悬停段落翻译</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 当前状态 -->
+    <div class="popup-section">
+      <div class="status-card">
+        <div class="status-dot active"></div>
+        <span class="status-text" id="status-text">单词模式已启用</span>
+      </div>
+    </div>
+
+    <!-- 使用说明 -->
+    <div class="popup-section">
+      <div class="section-label">使用说明</div>
+      <div class="tips-list">
+        <div class="tip-item" id="tip-word">
+          <span class="tip-icon">🖱️</span>
+          <span class="tip-text">将鼠标悬停在英文<b>单词</b>上，自动显示中文翻译</span>
+        </div>
+        <div class="tip-item hidden" id="tip-paragraph">
+          <span class="tip-icon">🖱️</span>
+          <span class="tip-text">将鼠标悬停在英文<b>段落</b>上，自动翻译整段内容</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">⏱️</span>
+          <span class="tip-text">悬停 0.4 秒后触发翻译</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">📌</span>
+          <span class="tip-text">鼠标移入翻译框可保持显示</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="popup-footer">
+      <span>由 MyMemory & Google 提供翻译支持</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
