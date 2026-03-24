@@ -15,10 +15,15 @@
         <h1 class="popup-title">英中翻译助手</h1>
         <p class="popup-subtitle">悬停即译，轻松阅读</p>
       </div>
+      <!-- 总开关 -->
+      <label class="power-switch" title="开启/关闭翻译">
+        <input type="checkbox" id="toggle-enabled" checked />
+        <span class="power-slider"></span>
+      </label>
     </div>
 
     <!-- 模式切换 -->
-    <div class="popup-section">
+    <div class="popup-section" id="section-mode">
       <div class="section-label">翻译模式</div>
       <div class="mode-toggle">
         <button class="mode-btn active" id="btn-word" data-mode="word">
@@ -37,7 +42,7 @@
     <!-- 当前状态 -->
     <div class="popup-section">
       <div class="status-card">
-        <div class="status-dot active"></div>
+        <div class="status-dot active" id="status-dot"></div>
         <span class="status-text" id="status-text">单词模式已启用</span>
       </div>
     </div>

@@ -8,6 +8,7 @@
 
   // ==================== 状态管理 ====================
   let currentMode = 'word'; // 'word' | 'paragraph'
+  let isEnabled = true;     // 总开关
   let tooltip = null;
   let hideTimer = null;
   let translateTimer = null;
@@ -23,22 +24,47 @@
     loadMode();
     bindEvents();
 
-    // 监听来自popup的模式切换消息
+    // 监听来自 popup 的消息（兜底，部分场景仍有效）
     chrome.runtime.onMessage.addListener((message) => {
       if (message.type === 'MODE_CHANGE') {
         currentMode = message.mode;
+        hideTooltip();
+      } else if (message.type === 'ENABLED_CHANGE') {
+        applyEnabled(message.enabled);
+      }
+    });
+
+    // 直接监听 storage 变化，无需依赖消息传递，实时生效
+    chrome.storage.onChanged.addListener((changes) => {
+      if (changes.translationEnabled !== undefined) {
+        applyEnabled(changes.translationEnabled.newValue);
+      }
+      if (changes.translationMode !== undefined) {
+        currentMode = changes.translationMode.newValue;
         hideTooltip();
       }
     });
   }
 
-  // ==================== 加载模式设置 ====================
+  // ==================== 加载模式设置 + 开关状态 ====================
   function loadMode() {
-    chrome.storage.sync.get(['translationMode'], (result) => {
+    chrome.storage.sync.get(['translationMode', 'translationEnabled'], (result) => {
       if (result.translationMode) {
         currentMode = result.translationMode;
       }
+      if (result.translationEnabled !== undefined) {
+        isEnabled = result.translationEnabled;
+      }
     });
+  }
+
+  // ==================== 应用开关状态 ====================
+  function applyEnabled(enabled) {
+    isEnabled = enabled;
+    if (!isEnabled) {
+      clearTimeout(translateTimer);
+      hideTooltip();
+    }
   }
 
   // ==================== 创建悬浮提示窗 ====================
@@ -85,6 +111,9 @@
   function onMouseMove(e) {
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
+
+    // 总开关关闭时不处理
+    if (!isEnabled) return;
 
     // 忽略移到悬浮窗自身上的移动
     if (e.target && e.target.closest && e.target.closest('#en-zh-translator-tooltip')) {
@@ -356,18 +385,21 @@
    */
   function hideTooltip(userClosed) {
     clearTimeout(hideTimer);
-    clearTimeout(translateTimer);
-    tooltip.classList.remove('visible');
-    lastTranslatedText = '';
+    // 只有用户主动关闭或开关关闭时才取消翻译计时器
+    // 自动隐藏（scheduleHide）不应打断正在等待触发的翻译
     if (userClosed) {
+      clearTimeout(translateTimer);
       frozenUntil = Date.now() + 2000; // 冻结 2 秒
     }
+    tooltip.classList.remove('visible');
+    lastTranslatedText = '';
   }
 
   function scheduleHide(delay) {
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
-      hideTooltip();
+      tooltip.classList.remove('visible');
+      lastTranslatedText = '';
     }, delay);
   }
 
